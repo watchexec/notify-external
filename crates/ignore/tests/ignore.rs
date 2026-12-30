@@ -92,6 +92,9 @@ fn events_of_ignored_files_are_dropped_until_the_rules_change() {
     let config = Config::default().with_event_kinds(EventKindMask::CORE);
     let mut watcher = RecommendedWatcher::new(rules.wrap(tx), config).unwrap();
     watcher.watch(&root, RecursiveMode::Recursive).unwrap();
+    // FSEvents also sends what happened just before.
+    std::thread::sleep(Duration::from_secs(1));
+    while rx.try_recv().is_ok() {}
     // Only what was asked for, until the last file.
     let wait = |last: &Path| {
         let mut events: Vec<Event> = vec![];
