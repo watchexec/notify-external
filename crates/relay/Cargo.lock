@@ -150,6 +150,7 @@ dependencies = [
 name = "notify-relay"
 version = "0.0.0"
 dependencies = [
+ "libc",
  "log",
  "notify",
  "serde",

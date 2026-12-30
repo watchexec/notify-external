@@ -26,6 +26,7 @@ struct State {
     answers: Option<mpsc::Sender<Result<()>>>,
     watches: HashMap<u64, Watch>,
     next: u64,
+    refreshes: bool,
 }
 
 type Handler = Arc<Mutex<Box<dyn EventHandler>>>;
@@ -75,6 +76,16 @@ impl RelayWatcher {
             translate,
             asking: Mutex::default(),
         })
+    }
+
+    /// Whether to look at each path here before its event is passed on.
+    ///
+    /// An event can be here sooner than a network filesystem notices the change by itself. For NFS on Linux,
+    /// that takes up to a minute, and until then a new file seems to be missing. This asks the server for the
+    /// path and its directory, so it takes about two round trips for each event. On other systems it does
+    /// nothing.
+    pub fn set_refresh(&self, refresh: bool) {
+        self.state.lock().unwrap().refreshes = refresh;
     }
 
     fn ask(&self, request: &Request) -> Result<()> {
@@ -153,7 +164,11 @@ impl Reader {
                     if let Some(data) = data {
                         event = event.set_user_data(data);
                     }
+                    let refreshes = state.refreshes;
                     drop(state);
+                    if refreshes {
+                        event.paths.iter().for_each(|path| refresh(path));
+                    }
                     self.tell(Ok(event));
                 }
                 Message::Error { failure, paths } => {
@@ -223,6 +238,28 @@ impl Reader {
         Some(connection.input)
     }
 }
+
+/// Has the filesystem forget what it knew about a path. The directory comes first, as it can say that there's no
+/// such file.
+#[cfg(target_os = "linux")]
+fn refresh(path: &Path) {
+    use std::os::unix::ffi::OsStrExt;
+    for path in path.parent().into_iter().chain([path]) {
+        let Ok(path) = std::ffi::CString::new(path.as_os_str().as_bytes()) else {
+            return;
+        };
+        // SAFETY: The path ends with 0, and the result is only for the kernel to write to.
+        unsafe {
+            let mut result: libc::statx = std::mem::zeroed();
+            let flags = libc::AT_STATX_FORCE_SYNC | libc::AT_SYMLINK_NOFOLLOW;
+            let wanted = libc::STATX_BASIC_STATS;
+            libc::statx(libc::AT_FDCWD, path.as_ptr(), flags, wanted, &mut result);
+        }
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn refresh(_: &Path) {}
 
 /// Adds what the paths are here. Returns the data for the last of them.
 fn resolve(state: &State, paths: Vec<(u64, Names)>, to: &mut Vec<PathBuf>) -> Option<u64> {

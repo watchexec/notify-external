@@ -2,7 +2,8 @@
 //!
 //!     relay serve ADDRESS DIRECTORY           only DIRECTORY can be watched
 //!     relay watch ADDRESS HERE THERE          prints the events of HERE, which is THERE on the other side
-//!     relay check ADDRESS HERE THERE          changes THERE, which must be on this machine too, and looks at HERE
+//!     relay check ADDRESS HERE THERE [refresh]
+//!                                             changes THERE, which must be on this machine too, and looks at HERE
 //!
 //! Anyone who can connect can watch DIRECTORY, so ADDRESS should only be reachable for those who may.
 use notify::*;
@@ -27,7 +28,8 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
-        ["check", address, here, there] => check(address, here, there),
+        ["check", address, here, there] => check(address, here, there, false),
+        ["check", address, here, there, "refresh"] => check(address, here, there, true),
         _ => Err(Error::generic("see the top of examples/relay.rs")),
     }
 }
@@ -70,8 +72,9 @@ fn connect(address: &str, here: &str, there: &str) -> Result<(RelayWatcher, Rece
     Ok((watcher, rx))
 }
 
-fn check(address: &str, here: &str, there: &str) -> Result<()> {
-    let (_watcher, rx) = connect(address, here, there)?;
+fn check(address: &str, here: &str, there: &str, refresh: bool) -> Result<()> {
+    let (watcher, rx) = connect(address, here, there)?;
+    watcher.set_refresh(refresh);
     let (here, there) = (Path::new(here), Path::new(there));
     let wait = |name: &Path| {
         while let Ok(event) = rx.recv_timeout(Duration::from_secs(5)) {
