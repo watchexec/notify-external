@@ -15,7 +15,7 @@ let mut watcher = notify::recommended_watcher(rules.wrap(handler))?;
 - **It agrees with Git.** For 1,500 random projects with random rules, it gave the same answer as `git ls-files` for every file. `cargo test` tries 60.
   Watchexec's `ignore-files` differed for 1 of 17,532 files.
 
-With [a small addition to Notify](../handoffs/notify-directory-filter), ignored directories aren't watched at all:
+With [a small addition to Notify](https://github.com/passcod/file-watch-research/tree/main/handoffs/notify-directory-filter), ignored directories aren't watched at all:
 
 ```rust
 let config = Config::default().with_directory_filter(DirectoryFilter::new(move |path| rules.accepts_directory(path)));

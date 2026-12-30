@@ -1,7 +1,7 @@
 # notify-fanotify
 
 Backends for [Notify](https://github.com/notify-rs/notify) that use fanotify on Linux. **A proof of concept**, for Notify 9.0.1 as it's
-published. How they work and what they cost is in [`handoffs/notify-fanotify`](../handoffs/notify-fanotify), where they
+published. How they work and what they cost is in [`handoffs/notify-fanotify`](https://github.com/passcod/file-watch-research/tree/main/handoffs/notify-fanotify), where they
 were a patch for Notify.
 
 | | Needs | Good for |
@@ -22,7 +22,7 @@ watcher.watch(path, RecursiveMode::Recursive)?;
 
 ## The helper
 
-It talks to the program through a socket, with [`notify-relay`](../notify-relay). After the first directory is watched, it's the user
+It talks to the program through a socket, with [`notify-relay`](../relay). After the first directory is watched, it's the user
 `nobody`, with only the right to open directories by handle, and a filter that keeps it from opening files. A test looks at each of its threads
 in `/proc` for that. More directories can be watched after that, on the same filesystem.
 

@@ -19,4 +19,4 @@ for batch in batches {
 Notify's debouncers answer another question. They try to say what happened to each file in the end. This one says that something happened, and where,
 which is enough to run a command again. The ideas are from Watchexec's `Backlog` and `throttle_collect`.
 
-[`examples/rerun.rs`](examples/rerun.rs) is a small Watchexec in 40 lines, with this and [`notify-ignore`](../notify-ignore).
+[`examples/rerun.rs`](examples/rerun.rs) is a small Watchexec in 40 lines, with this and [`notify-ignore`](../ignore).

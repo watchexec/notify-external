@@ -1,16 +1,17 @@
 [package]
 name = "notify-fanotify"
-version = "0.0.0"
-edition = "2024"
-publish = false
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+publish.workspace = true
 description = "Notify backends that use fanotify: for whole filesystems as root, through a small helper, or without privileges"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"
 log = "0.4"
 mio = { version = "1", features = ["os-ext"] }
-notify = "9.0.1"
-notify-relay = { path = "../notify-relay" }
+notify.workspace = true
+notify-relay.workspace = true
 
 [dev-dependencies]
 libc = "0.2"

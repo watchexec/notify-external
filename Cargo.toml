@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+repository = "https://github.com/watchexec/notify-external"
+# Nothing here is published yet.
+publish = false
+
+[workspace.dependencies]
+notify = "9.0.1"
+notify-ignore = { path = "crates/ignore" }
+notify-relay = { path = "crates/relay" }

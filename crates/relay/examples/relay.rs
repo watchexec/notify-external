@@ -86,7 +86,8 @@ fn check(address: &str, here: &str, there: &str, refresh: bool) -> Result<()> {
     };
     let runs = 100;
     // Each is known on this side before it changes, so that something old can be cached.
-    let steps: [(&str, fn(&Path) -> std::io::Result<()>); 4] = [
+    type Step = (&'static str, fn(&Path) -> std::io::Result<()>);
+    let steps: [Step; 4] = [
         ("new", |path| fs::write(path, "1")),
         ("changed, the same size", |path| fs::write(path, "2")),
         ("changed, longer", |path| fs::write(path, "three")),
