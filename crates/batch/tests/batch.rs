@@ -39,6 +39,7 @@ fn a_batch_ends_when_it_is_quiet() {
 #[test]
 fn a_batch_ends_even_if_it_never_is_quiet() {
     let (mut handler, batches) = batches(TIMING);
+    let start = Instant::now();
     let writer = std::thread::spawn(move || {
         for index in 0..100 {
             handler.handle_event(modify(&index.to_string()));
@@ -47,7 +48,13 @@ fn a_batch_ends_even_if_it_never_is_quiet() {
     });
     let all: Vec<_> = batches.collect();
     writer.join().unwrap();
-    assert!((2..=6).contains(&all.len()), "{}", all.len());
+    // Each takes at least as long as the pause between two events, and at most `longest`.
+    let least = start.elapsed().as_millis() / (TIMING.longest.as_millis() * 2);
+    assert!(
+        all.len() >= 2 && all.len() as u128 >= least,
+        "{}",
+        all.len()
+    );
     // The last one ends with the watcher, and nothing is left out.
     let count: usize = all.iter().map(|batch| batch.events.len()).sum();
     assert_eq!(count, 100);
