@@ -2,6 +2,7 @@
 name = "notify-ignore"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 repository.workspace = true
 publish.workspace = true
 description = "Leaves out what .gitignore and similar files say, for programs that use Notify"

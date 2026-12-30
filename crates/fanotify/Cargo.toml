@@ -2,6 +2,7 @@
 name = "notify-fanotify"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 repository.workspace = true
 publish.workspace = true
 description = "Notify backends that use fanotify: for whole filesystems as root, through a small helper, or without privileges"

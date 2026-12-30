@@ -11,3 +11,10 @@ Crates that build on top of [Notify](https://github.com/notify-rs/notify), and a
 | [`notify-batch`](crates/batch) | Collects events into batches, for programs that do something when files change | Any |
 
 How they came about, with the measurements, is in [file-watch-research](https://github.com/passcod/file-watch-research).
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT), at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this repository by you, as defined in the
+Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.

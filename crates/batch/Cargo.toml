@@ -2,6 +2,7 @@
 name = "notify-batch"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 repository.workspace = true
 publish.workspace = true
 description = "Collects Notify's events into batches, for programs that do something when files change"
