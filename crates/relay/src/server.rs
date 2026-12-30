@@ -98,10 +98,12 @@ impl<W: Watcher> Server<W> {
                 path,
                 recursive,
             } => self.watch(watch, &path.path(), recursive),
-            Request::Unwatch { watch } => match self.watches.lock().unwrap().remove(&watch) {
-                Some(path) => self.watcher.unwatch(&path),
-                None => Err(notify::Error::watch_not_found()),
-            },
+            Request::Unwatch { watch } => {
+                // Not locked any more while the watcher may wait for `Forward`.
+                let path = self.watches.lock().unwrap().remove(&watch);
+                path.ok_or_else(notify::Error::watch_not_found)
+                    .and_then(|path| self.watcher.unwatch(&path))
+            }
         };
         let answer = Message::Answer(result.as_ref().copied().map_err(Failure::from));
         send(&mut **self.output.lock().unwrap(), &answer)?;

@@ -51,6 +51,11 @@ fn start(there: &Path, here: &Path) -> (RelayWatcher, Received, Arc<Mutex<Option
     (watcher.unwrap(), rx, current)
 }
 
+/// With a drive on Windows. It doesn't have to exist.
+fn here(path: &str) -> PathBuf {
+    std::path::absolute(path).unwrap()
+}
+
 fn wait(rx: &Received, what: impl Fn(&Result<Event>) -> bool) -> Result<Event> {
     loop {
         let event = rx.recv_timeout(Duration::from_secs(10)).expect("an event");
@@ -72,7 +77,7 @@ fn is_at(path: PathBuf) -> impl Fn(&Result<Event>) -> bool {
 fn events_have_the_paths_from_here() {
     let there = tempfile::tempdir().unwrap();
     let there = there.path().canonicalize().unwrap();
-    let here = Path::new("/somewhere else/project");
+    let here = &here("/somewhere else/project");
     let (mut watcher, rx, _) = start(&there, here);
     fs::create_dir_all(there.join("src/below")).unwrap();
     watcher
@@ -109,10 +114,10 @@ fn names_can_be_any_bytes() {
 fn what_is_not_allowed_or_missing_fails() {
     let there = tempfile::tempdir().unwrap();
     let there = there.path().canonicalize().unwrap();
-    let (mut watcher, ..) = start(&there, Path::new("/here"));
+    let (mut watcher, ..) = start(&there, &here("/here"));
     let watch = |watcher: &mut RelayWatcher, path| {
         watcher
-            .watch(Path::new(path), RecursiveMode::Recursive)
+            .watch(&here(path), RecursiveMode::Recursive)
             .unwrap_err()
     };
     let error = watch(&mut watcher, "/elsewhere");
@@ -126,7 +131,7 @@ fn what_is_not_allowed_or_missing_fails() {
 fn a_lost_connection_leads_to_a_rescan() {
     let there = tempfile::tempdir().unwrap();
     let there = there.path().canonicalize().unwrap();
-    let here = Path::new("/here");
+    let here = &here("/here");
     let (mut watcher, rx, connection) = start(&there, here);
     for name in ["a", "b"] {
         fs::create_dir(there.join(name)).unwrap();

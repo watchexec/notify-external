@@ -154,7 +154,8 @@ impl Names {
         let mut path = PathBuf::new();
         for name in &self.0 {
             if name.is_empty() {
-                path.push("/");
+                // With the other separator, this wouldn't work for all kinds of paths on Windows.
+                path.push(std::path::MAIN_SEPARATOR_STR);
             } else {
                 path.push(decode(name));
             }
