@@ -13,7 +13,6 @@ let mut watcher = notify::recommended_watcher(rules.wrap(handler))?;
 - **When the rules change**, they are read again, and there's a rescan event with the path of that directory.
 - **No async runtime**, and the only dependencies are `ignore` and Notify.
 - **It agrees with Git.** For 1,500 random projects with random rules, it gave the same answer as `git ls-files` for every file. `cargo test` tries 60.
-  Watchexec's `ignore-files` differed for 1 of 17,532 files.
 
 With [notify-rs/notify#1158](https://github.com/notify-rs/notify/pull/1158), ignored directories aren't watched at all:
 
