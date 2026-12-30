@@ -7,6 +7,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+type Resolve = Box<dyn FnMut(&Path) -> notify::Result<PathBuf> + Send>;
 type Watches = Arc<Mutex<HashMap<u64, PathBuf>>>;
 
 /// Watches for a [`RelayWatcher`](crate::RelayWatcher) on the other side.
@@ -15,7 +16,7 @@ pub struct Server<W> {
     watches: Watches,
     input: BufReader<Box<dyn Read + Send>>,
     output: Arc<Mutex<Box<dyn Write + Send>>>,
-    resolve: Box<dyn FnMut(&Path) -> notify::Result<PathBuf> + Send>,
+    resolve: Resolve,
 }
 
 struct Forward {
