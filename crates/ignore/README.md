@@ -21,8 +21,8 @@ With [notify-rs/notify#1158](https://github.com/notify-rs/notify/pull/1158), ign
 let config = Config::default().with_directory_filter(DirectoryFilter::new(move |path| rules.accepts_directory(path)));
 ```
 
-That filter is documented as one that always gives the same answer for the same path, and these rules can change. It was tried with inotify and polling:
-after a change, watching the same path again took in what is no longer ignored. Notify doesn't promise that.
+When the rules change, and there's a rescan event for that, watch the same path again to go into what is no longer ignored. What is newly ignored stays watched with
+inotify and kqueue, but its events are dropped. To give up those watches as well, call `unwatch` first.
 
 ## Not done
 
