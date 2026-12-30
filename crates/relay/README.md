@@ -18,7 +18,22 @@ cargo run --example relay watch 192.0.2.1:7777 /mnt/project /srv/project       #
 
 ## On network filesystems
 
-RESULTS
+The event can be faster than the network filesystem, so the program looks and finds everything as it was. In CI, a file was changed on the server 100 times for
+each kind, after the client had just looked at it:
+
+| The client still had it as before | New file | Changed file | Removed file |
+| --- | --- | --- | --- |
+| NFS 4.2 | **100** | 0 | 0 |
+| NFS 4.2, with `set_refresh(true)` | 0 | 0 | 0 |
+| NFS 4.2, mounted with `lookupcache=none` | 0 | 0 | 0 |
+| SMB 3.1.1 | **100** | **100** | 0 |
+| SMB 3.1.1, mounted with `cache=none,nolease,nohandlecache,actimeo=0` | **100** | 0 | 0 |
+
+- **`set_refresh`** asks the server for the path and its directory before it passes an event on. That took about 0.3 ms more on one machine. With a real network,
+  it's about two round trips for each event.
+- **SMB isn't solved.** `set_refresh` changes nothing there. The changes were made on the server itself, which Samba doesn't notice, so it
+  doesn't tell the client to forget what it has.
+- Half of the events came within 0.1 to 0.35 ms, on one machine.
 
 ## Not done
 
