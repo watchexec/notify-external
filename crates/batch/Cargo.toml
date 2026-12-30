@@ -1,0 +1,15 @@
+[package]
+name = "notify-batch"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Collects Notify's events into batches, for programs that do something when files change"
+
+[dependencies]
+notify = "9.0.1"
+
+[dev-dependencies]
+notify-ignore = { path = "../notify-ignore" }
+tempfile = "3"
+
+[workspace]

@@ -1,0 +1,15 @@
+[package]
+name = "notify-ignore"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Leaves out what .gitignore and similar files say, for programs that use Notify"
+
+[dependencies]
+ignore = "0.4"
+notify = "9.0.1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[workspace]
